@@ -65,6 +65,21 @@
     #btn-salir:active { background: #ff6b6b; color: #121212; }
     #btn-salir svg { display: block; }
 
+    /* Boton INSTALAR flotante (solo escritorio): aparece arriba a la derecha
+       cuando el navegador permite instalar la app. En movil el navegador ya
+       ofrece "Anadir a pantalla de inicio" por su cuenta; en iPhone no se
+       muestra (ahi se instala desde Compartir -> Anadir a inicio). */
+    #btn-instalar {
+      display: none; position: fixed; z-index: 10000;
+      top: 14px; right: 14px;
+      align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 15px; border: 2px solid #95D50A; border-radius: 11px;
+      background: rgba(18,18,18,.92); color: #95D50A;
+      font-family: Arial, sans-serif; font-size: 12px; font-weight: 700;
+      letter-spacing: .5px; cursor: pointer;
+    }
+    #btn-instalar:active { background: #95D50A; color: #121212; }
+
     /* Pantalla de despedida */
     #adios {
       display: none; position: fixed; inset: 0; background: #121212; z-index: 10001;
@@ -99,7 +114,7 @@
 
   <iframe id="app" src="https://script.google.com/macros/s/AKfycbxWCMOuHpsQ8Ara5Miw81ouGUBqijw5cQ8BpE6HF84b3boXPhXb2BFk8oZ_dsYSGlAq/exec" allowfullscreen
 
-    
+
     allow="camera; microphone; geolocation"
     onload="appCargada()">
   </iframe>
@@ -110,6 +125,10 @@
       <path d="M6.3 6.3a8 8 0 1 0 11.4 0"/>
     </svg>
     SALIR
+  </button>
+
+  <button id="btn-instalar" onclick="instalarApp()" title="Instalar en el escritorio">
+    &#x2B07; INSTALAR
   </button>
 
   <div id="adios">
@@ -158,6 +177,33 @@
           document.getElementById('btn-salir').style.display = 'none';
         }
       }, 0);
+    });
+
+    // ===== Boton INSTALAR (escritorio) =====
+    // Guardamos el evento que lanza el navegador cuando la app se puede
+    // instalar, y mostramos nuestro propio boton. Al pulsarlo, abrimos el
+    // dialogo de instalacion del sistema.
+    var deferredPrompt = null;
+    var btnInstalar = document.getElementById('btn-instalar');
+
+    window.addEventListener('beforeinstallprompt', function(e){
+      e.preventDefault();            // evitamos el aviso automatico del navegador
+      deferredPrompt = e;            // lo guardamos para usarlo al pulsar el boton
+      btnInstalar.style.display = 'flex';
+    });
+
+    function instalarApp() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.finally(function(){
+        deferredPrompt = null;
+        btnInstalar.style.display = 'none';
+      });
+    }
+
+    // Si ya se instalo, escondemos el boton.
+    window.addEventListener('appinstalled', function(){
+      btnInstalar.style.display = 'none';
     });
 
     function mostrarSinConexion() {
